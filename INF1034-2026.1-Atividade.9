@@ -1,1 +1,154 @@
+from turtle import *
+from random import randint
+from time import sleep
 
+screen = Screen()
+screen.colormode(255)
+
+t = Turtle()
+
+t.speed(0)
+
+def randomColor():
+    return (randint(0, 255), randint(0, 255), randint(0, 255))
+
+
+def drawSquare(t, size):
+    t.pd()
+    t.begin_fill()
+    t.fillcolor(randomColor())
+
+    for i in range(4):
+        t.fd(size)
+        t.right(90)
+
+    t.end_fill()
+    t.pu()
+
+
+def drawTriangle(t, size):
+    for i in range(3):
+        t.fd(size)
+        t.lt(120)
+
+
+def drawSquareFractal(t, size, step=50):
+    if step < 0 or size < 1:
+        return
+
+    t.pd()
+    t.fd(size / 1.5)
+    t.lt(10)
+
+    drawSquare(t, size)
+
+    drawSquareFractal(t, size - 1, step - 1)
+
+
+def drawStarFractal(t, size):
+    if size < 15:
+        return
+
+    t.pencolor(randomColor())
+
+    # primeiro triângulo
+    drawTriangle(t, size)
+
+    # posiciona para o segundo triângulo
+    t.fd(size / 2)
+    t.rt(60)
+
+    # segundo triângulo invertido
+    drawTriangle(t, size)
+
+    # volta para posição original
+    t.lt(60)
+    t.back(size / 2)
+
+    # recursão
+    for i in range(6):
+        t.fd(size)
+
+        drawStarFractal(t, size / 2.5)
+
+        t.back(size)
+        t.lt(60)
+
+
+def treeFractal(t, size, angle, nivel):
+    if size < 40 or nivel <= 0:
+        return
+
+    if nivel > 5:
+        t.pencolor("brown")
+    else:
+        t.pencolor("green")
+
+    t.pensize(nivel / 2)
+
+    t.pd()
+    t.fd(size)
+
+    # ramo direita
+    t.rt(angle)
+    t.fd(size)
+
+    treeFractal(t, size * 0.8, angle, nivel - 1)
+
+    t.back(size)
+
+    # ramo esquerda
+    t.lt(2 * angle)
+    t.fd(size)
+
+    treeFractal(t, size * 0.8, angle, nivel - 1)
+
+    t.back(size)
+
+    t.lt(-angle)
+    t.back(size)
+
+
+
+# Desenhando o "chifre"
+t.pu() 
+t.goto(-100, -200)
+t.pd()
+drawSquareFractal(t, 70, 60)
+
+t.rt(180)
+
+sleep(5)
+t.clear()
+
+# Desenhando a estrela
+t.pu()
+t.goto(-100, 0)
+t.pd()
+drawStarFractal(t, 200)
+
+t.rt(70)
+
+sleep(5)
+t.clear()
+
+# Desenhando a árvore cíclica
+t.pu()
+t.goto(0, 0)
+t.lt(90)
+treeFractal(t, 80, 40, 20)
+t.lt(90)
+treeFractal(t, 80, 40, 20)
+t.lt(90)
+treeFractal(t, 80, 40, 20)
+t.lt(90)
+treeFractal(t, 80, 40, 20)
+
+t.rt(90)
+
+sleep(5)
+t.clear()
+
+
+
+mainloop()
